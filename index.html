@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280">
+  <title>Expense Tracker — Personal Finance</title>
+  <meta name="description" content="A personal expense tracker application to manage your finances in Indian Rupees.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <span class="sidebar__logo">₹</span>
+      <h1 class="sidebar__title">ExpenseTracker</h1>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a href="#dashboard" class="nav-link active" data-page="dashboard">
+        <span class="nav-link__icon">⊞</span> Dashboard
+      </a>
+      <a href="#add-transaction" class="nav-link" data-page="add-transaction">
+        <span class="nav-link__icon">＋</span> Add Transaction
+      </a>
+      <a href="#transaction-history" class="nav-link" data-page="transaction-history">
+        <span class="nav-link__icon">☰</span> Transaction History
+      </a>
+      <a href="#manage-categories" class="nav-link" data-page="manage-categories">
+        <span class="nav-link__icon">▦</span> Manage Categories
+      </a>
+
+      <div class="nav-divider"></div>
+
+      <a href="#budgets" class="nav-link" data-page="budgets">
+        <span class="nav-link__icon">◎</span> Budgets
+      </a>
+      <a href="#recurring" class="nav-link" data-page="recurring">
+        <span class="nav-link__icon">↻</span> Recurring Expenses
+      </a>
+      <a href="#reports" class="nav-link" data-page="reports">
+        <span class="nav-link__icon">▤</span> Reports
+      </a>
+      <a href="#goals" class="nav-link" data-page="goals">
+        <span class="nav-link__icon">⚑</span> Goals
+      </a>
+      <a href="#bill-splitter" class="nav-link" data-page="bill-splitter">
+        <span class="nav-link__icon">÷</span> Bill Splitter
+      </a>
+      <a href="#savings-calc" class="nav-link" data-page="savings-calc">
+        <span class="nav-link__icon">%</span> Savings Calculator
+      </a>
+      <a href="#debt-tracker" class="nav-link" data-page="debt-tracker">
+        <span class="nav-link__icon">⇄</span> Debt Tracker
+      </a>
+      <a href="#fd-log" class="nav-link" data-page="fd-log">
+        <span class="nav-link__icon">⊞</span> FD / Savings Log
+      </a>
+      <a href="#export-data" class="nav-link" data-page="export-data">
+        <span class="nav-link__icon">⤓</span> Export Data
+      </a>
+      <a href="#settings" class="nav-link" data-page="settings">
+        <span class="nav-link__icon">⚙</span> Settings
+      </a>
+      <a href="#help" class="nav-link" data-page="help">
+        <span class="nav-link__icon">?</span> Help &amp; Support
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <span class="sidebar__version">v1.0.0</span>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="main-content">
+
+    <!-- PAGE 1 — Dashboard -->
+    <section class="page" id="page-dashboard">
+      <header class="page__header">
+        <h2 class="page__title">Dashboard</h2>
+        <p class="page__subtitle">Your financial overview at a glance</p>
+      </header>
+
+      <div class="dashboard-grid">
+        <div class="card card--balance">
+          <div class="card__label">Total Balance</div>
+          <div class="card__value" id="dash-balance">₹0.00</div>
+          <div class="card__badge card__badge--neutral">All Time</div>
+        </div>
+        <div class="card card--income">
+          <div class="card__label">Monthly Income</div>
+          <div class="card__value" id="dash-income">₹0.00</div>
+          <div class="card__badge card__badge--income" id="dash-income-month">—</div>
+        </div>
+        <div class="card card--expense">
+          <div class="card__label">Monthly Expenses</div>
+          <div class="card__value" id="dash-expense">₹0.00</div>
+          <div class="card__badge card__badge--expense" id="dash-expense-month">—</div>
+        </div>
+      </div>
+
+      <div class="dashboard-recent">
+        <h3 class="section-heading">Recent Transactions</h3>
+        <div id="dash-recent-list" class="recent-list">
+          <p class="empty-state">No transactions yet. <a href="#add-transaction">Add your first one →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 — Add Transaction -->
+    <section class="page" id="page-add-transaction">
+      <header class="page__header">
+        <h2 class="page__title">Add Transaction</h2>
+        <p class="page__subtitle">Record a new income or expense</p>
+      </header>
+
+      <form class="form-card" id="transaction-form" autocomplete="off">
+        <div class="form-group">
+          <label for="txn-type" class="form-label">Transaction Type</label>
+          <div class="type-toggle" id="type-toggle">
+            <button type="button" class="type-btn type-btn--expense active" data-type="expense">Expense</button>
+            <button type="button" class="type-btn type-btn--income" data-type="income">Income</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txn-amount" class="form-label">Amount (₹)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="txn-amount" class="form-input form-input--prefixed" placeholder="0.00" min="0.01" step="0.01" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txn-category" class="form-label">Category</label>
+          <select id="txn-category" class="form-input form-select" required>
+            <option value="" disabled selected>Select a category</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="txn-date" class="form-label">Date</label>
+          <input type="date" id="txn-date" class="form-input" required>
+        </div>
+
+        <div class="form-group">
+          <label for="txn-note" class="form-label">Note <span class="form-label__optional">(optional)</span></label>
+          <input type="text" id="txn-note" class="form-input" placeholder="E.g. Grocery shopping" maxlength="100">
+        </div>
+
+        <button type="submit" class="btn btn--primary" id="txn-submit">
+          <span class="btn__icon">＋</span> Add Transaction
+        </button>
+      </form>
+    </section>
+
+    <!-- PAGE 3 — Transaction History -->
+    <section class="page" id="page-transaction-history">
+      <header class="page__header">
+        <h2 class="page__title">Transaction History</h2>
+        <p class="page__subtitle">View and manage all your transactions</p>
+      </header>
+
+      <div class="table-toolbar">
+        <input type="text" id="history-search" class="form-input form-input--search" placeholder="Search transactions…">
+        <select id="history-filter-type" class="form-input form-select form-select--sm">
+          <option value="all">All Types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="history-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="date">Date <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="note">Description <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="category">Category <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="type">Type <span class="sort-arrow"></span></th>
+              <th class="sortable" data-sort="amount">Amount <span class="sort-arrow"></span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+          </tbody>
+        </table>
+        <p class="empty-state" id="history-empty">No transactions recorded yet.</p>
+      </div>
+    </section>
+
+    <!-- PAGE 4 — Manage Categories -->
+    <section class="page" id="page-manage-categories">
+      <header class="page__header">
+        <h2 class="page__title">Manage Categories</h2>
+        <p class="page__subtitle">Create and organise your transaction categories</p>
+      </header>
+
+      <div class="form-card form-card--narrow">
+        <div class="form-group form-group--inline">
+          <input type="text" id="cat-input" class="form-input" placeholder="New category name" maxlength="30">
+          <button type="button" class="btn btn--primary" id="cat-add-btn">
+            <span class="btn__icon">＋</span> Add
+          </button>
+        </div>
+      </div>
+
+      <div class="categories-grid" id="categories-list">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- PAGE 5 — Budget Goals -->
+    <section class="page" id="page-budgets">
+      <header class="page__header">
+        <h2 class="page__title">Budget Goals</h2>
+        <p class="page__subtitle">Set monthly spending limits per category and track progress</p>
+      </header>
+
+      <div class="form-card form-card--wide" id="budget-form-card">
+        <div class="form-group form-group--inline form-group--triple">
+          <select id="budget-category" class="form-input form-select">
+            <option value="" disabled selected>Select category</option>
+          </select>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="budget-limit" class="form-input form-input--prefixed" placeholder="Monthly limit" min="1" step="1">
+          </div>
+          <button type="button" class="btn btn--primary" id="budget-add-btn">
+            <span class="btn__icon">＋</span> Set Budget
+          </button>
+        </div>
+      </div>
+
+      <div class="budget-list" id="budget-list">
+        <p class="empty-state" id="budget-empty">No budgets set yet. Choose a category and set a spending limit above.</p>
+      </div>
+    </section>
+
+    <!-- PAGE 7 — Recurring Bills -->
+    <section class="page" id="page-recurring">
+      <header class="page__header">
+        <h2 class="page__title">Recurring Bills</h2>
+        <p class="page__subtitle">Log fixed monthly expenses and their due dates</p>
+      </header>
+
+      <div class="form-card form-card--wide">
+        <div class="form-group form-group--inline form-group--quad">
+          <input type="text" id="bill-name" class="form-input" placeholder="Bill name (e.g. Rent)" maxlength="40">
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="bill-amount" class="form-input form-input--prefixed" placeholder="Amount" min="1" step="1">
+          </div>
+          <input type="number" id="bill-due-day" class="form-input form-input--sm" placeholder="Due day (1-31)" min="1" max="31">
+          <button type="button" class="btn btn--primary" id="bill-add-btn">
+            <span class="btn__icon">＋</span> Add Bill
+          </button>
+        </div>
+      </div>
+
+      <div class="bills-summary" id="bills-summary"></div>
+
+      <div class="table-wrap" id="bills-table-wrap" style="display:none;">
+        <table class="data-table" id="bills-table">
+          <thead>
+            <tr>
+              <th>Bill Name</th>
+              <th>Amount</th>
+              <th>Due Day</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bills-tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="bills-empty">No recurring bills added yet.</p>
+    </section>
+
+    <!-- PAGE 6 — Monthly Report -->
+    <section class="page" id="page-reports">
+      <header class="page__header">
+        <h2 class="page__title">Monthly Report</h2>
+        <p class="page__subtitle">Text-based financial summary for any month</p>
+      </header>
+
+      <div class="report-toolbar">
+        <select id="report-month" class="form-input form-select form-select--sm"></select>
+        <select id="report-year" class="form-input form-select form-select--sm"></select>
+        <button type="button" class="btn btn--primary btn--sm" id="report-generate-btn">Generate Report</button>
+      </div>
+
+      <div id="report-output" class="report-output">
+        <p class="empty-state">Select a month and year, then click "Generate Report".</p>
+      </div>
+    </section>
+
+    <!-- PAGE 8 — Savings Goals -->
+    <section class="page" id="page-goals">
+      <header class="page__header">
+        <h2 class="page__title">Savings Goals</h2>
+        <p class="page__subtitle">Set financial targets and track your progress</p>
+      </header>
+
+      <div class="form-card form-card--wide">
+        <div class="form-group form-group--inline form-group--triple">
+          <input type="text" id="goal-name" class="form-input" placeholder="Goal name (e.g. Vacation)" maxlength="40">
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="goal-target" class="form-input form-input--prefixed" placeholder="Target amount" min="1" step="1">
+          </div>
+          <button type="button" class="btn btn--primary" id="goal-add-btn">
+            <span class="btn__icon">＋</span> Add Goal
+          </button>
+        </div>
+      </div>
+
+      <div class="budget-list" id="goals-list">
+        <p class="empty-state" id="goals-empty">No savings goals yet. Set your first target above.</p>
+      </div>
+    </section>
+
+    <!-- PAGE 9 — Bill Splitter -->
+    <section class="page" id="page-bill-splitter">
+      <header class="page__header">
+        <h2 class="page__title">Bill Splitter</h2>
+        <p class="page__subtitle">Divide a total amount equally among friends</p>
+      </header>
+
+      <div class="form-card">
+        <div class="form-group">
+          <label for="split-total" class="form-label">Total Bill Amount (₹)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="split-total" class="form-input form-input--prefixed" placeholder="0.00" min="0.01" step="0.01">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="split-people" class="form-label">Number of People</label>
+          <input type="number" id="split-people" class="form-input" placeholder="2" min="1" max="100" step="1">
+        </div>
+
+        <div class="form-group">
+          <label for="split-tip" class="form-label">Tip % <span class="form-label__optional">(optional)</span></label>
+          <input type="number" id="split-tip" class="form-input" placeholder="0" min="0" max="100" step="1">
+        </div>
+
+        <button type="button" class="btn btn--primary" id="split-calc-btn">Calculate Split</button>
+
+        <div class="split-result" id="split-result" style="display:none;">
+          <div class="split-result__row">
+            <span class="split-result__label">Bill Total</span>
+            <span class="split-result__value" id="split-res-total"></span>
+          </div>
+          <div class="split-result__row" id="split-tip-row" style="display:none;">
+            <span class="split-result__label">Tip Amount</span>
+            <span class="split-result__value" id="split-res-tip"></span>
+          </div>
+          <div class="split-result__row">
+            <span class="split-result__label">Grand Total</span>
+            <span class="split-result__value split-result__value--accent" id="split-res-grand"></span>
+          </div>
+          <div class="split-result__divider"></div>
+          <div class="split-result__row split-result__row--highlight">
+            <span class="split-result__label">Per Person</span>
+            <span class="split-result__value split-result__value--large" id="split-res-per"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 10 — Savings Calculator -->
+    <section class="page" id="page-savings-calc">
+      <header class="page__header">
+        <h2 class="page__title">Savings Calculator</h2>
+        <p class="page__subtitle">Estimate future returns on your savings</p>
+      </header>
+
+      <div class="calc-grid">
+        <div class="form-card">
+          <h3 class="section-heading">Input Parameters</h3>
+
+          <div class="form-group">
+            <label for="calc-principal" class="form-label">Principal Amount (₹)</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" id="calc-principal" class="form-input form-input--prefixed" placeholder="1,00,000" min="1" step="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="calc-rate" class="form-label">Annual Interest Rate (%)</label>
+            <input type="number" id="calc-rate" class="form-input" placeholder="7.5" min="0.01" max="50" step="0.01">
+          </div>
+
+          <div class="form-group">
+            <label for="calc-time" class="form-label">Time Period (Years)</label>
+            <input type="number" id="calc-time" class="form-input" placeholder="5" min="1" max="50" step="1">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Interest Type</label>
+            <div class="type-toggle" id="calc-type-toggle">
+              <button type="button" class="type-btn type-btn--expense active" data-calc-type="simple">Simple Interest</button>
+              <button type="button" class="type-btn type-btn--income" data-calc-type="compound">Compound Interest</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn--primary" id="calc-compute-btn">Calculate Returns</button>
+        </div>
+
+        <div class="form-card calc-result-card" id="calc-result-card" style="display:none;">
+          <h3 class="section-heading">Results</h3>
+          <div class="calc-result-rows">
+            <div class="calc-result-row">
+              <span class="calc-result-label">Principal</span>
+              <span class="calc-result-value" id="calc-res-principal"></span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Interest Earned</span>
+              <span class="calc-result-value calc-result-value--green" id="calc-res-interest"></span>
+            </div>
+            <div class="calc-result-divider"></div>
+            <div class="calc-result-row calc-result-row--total">
+              <span class="calc-result-label">Maturity Value</span>
+              <span class="calc-result-value calc-result-value--cyan" id="calc-res-maturity"></span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Type</span>
+              <span class="calc-result-value" id="calc-res-type"></span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Duration</span>
+              <span class="calc-result-value" id="calc-res-duration"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 11 — Debt & Loan Tracker -->
+    <section class="page" id="page-debt-tracker">
+      <header class="page__header">
+        <h2 class="page__title">Debt &amp; Loan Tracker</h2>
+        <p class="page__subtitle">Keep track of money borrowed or lent to friends</p>
+      </header>
+
+      <div class="form-card form-card--wide">
+        <div class="form-group form-group--inline form-group--quad">
+          <input type="text" id="debt-person" class="form-input" placeholder="Person's name" maxlength="40">
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="debt-amount" class="form-input form-input--prefixed" placeholder="Amount" min="1" step="1">
+          </div>
+          <div class="type-toggle type-toggle--compact">
+            <button type="button" class="type-btn type-btn--income active" data-debt-type="lent">I Lent</button>
+            <button type="button" class="type-btn type-btn--expense" data-debt-type="borrowed">I Borrowed</button>
+          </div>
+          <button type="button" class="btn btn--primary" id="debt-add-btn">
+            <span class="btn__icon">＋</span> Add Entry
+          </button>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <input type="text" id="debt-note" class="form-input" placeholder="Note (optional, e.g. For dinner)" maxlength="60">
+        </div>
+      </div>
+
+      <div class="debt-summary" id="debt-summary"></div>
+
+      <div class="table-wrap" id="debt-table-wrap" style="display:none;">
+        <table class="data-table" id="debt-table">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Note</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="debt-tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="debt-empty">No debts or loans recorded yet.</p>
+    </section>
+
+    <!-- PAGE 12 — FD / Savings Log -->
+    <section class="page" id="page-fd-log">
+      <header class="page__header">
+        <h2 class="page__title">FD / Savings Log</h2>
+        <p class="page__subtitle">Track money moved to fixed deposits and savings accounts</p>
+      </header>
+
+      <div class="form-card form-card--wide">
+        <div class="form-group form-group--inline form-group--quad">
+          <input type="text" id="fd-name" class="form-input" placeholder="Bank / Account name" maxlength="40">
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="fd-amount" class="form-input form-input--prefixed" placeholder="Amount" min="1" step="1">
+          </div>
+          <input type="date" id="fd-date" class="form-input form-input--sm">
+          <button type="button" class="btn btn--primary" id="fd-add-btn">
+            <span class="btn__icon">＋</span> Add Entry
+          </button>
+        </div>
+        <div class="form-group form-group--inline" style="margin-top:12px;">
+          <input type="number" id="fd-rate" class="form-input" placeholder="Interest rate %" min="0" max="50" step="0.01" style="max-width:180px;">
+          <input type="number" id="fd-tenure" class="form-input" placeholder="Tenure (months)" min="1" max="600" step="1" style="max-width:180px;">
+          <input type="text" id="fd-note" class="form-input" placeholder="Note (optional)" maxlength="50">
+        </div>
+      </div>
+
+      <div class="fd-summary" id="fd-summary"></div>
+
+      <div class="table-wrap" id="fd-table-wrap" style="display:none;">
+        <table class="data-table" id="fd-table">
+          <thead>
+            <tr>
+              <th>Bank / Account</th>
+              <th>Amount</th>
+              <th>Rate %</th>
+              <th>Tenure</th>
+              <th>Date</th>
+              <th>Note</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fd-tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="fd-empty">No FD or savings entries yet.</p>
+    </section>
+
+    <!-- PAGE 13 — Export Data -->
+    <section class="page" id="page-export-data">
+      <header class="page__header">
+        <h2 class="page__title">Export Data</h2>
+        <p class="page__subtitle">Download your financial records as a CSV file</p>
+      </header>
+
+      <div class="form-card" style="max-width:500px">
+        <h3 class="section-heading">Export Transactions to CSV</h3>
+        <p class="settings-card__desc" style="margin-bottom:20px;">
+          This will read your local storage JSON data and download a basic CSV text file containing all your recorded transactions.
+        </p>
+        <button type="button" class="btn btn--primary" id="export-csv-btn">
+          <span class="btn__icon">⤓</span> Download CSV
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 14 — Settings & Data Management -->
+    <section class="page" id="page-settings">
+      <header class="page__header">
+        <h2 class="page__title">Settings &amp; Data Management</h2>
+        <p class="page__subtitle">Customise appearance and manage local storage</p>
+      </header>
+
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3 class="settings-card__title">Appearance</h3>
+          <p class="settings-card__desc">Toggle the UI's neon accent color.</p>
+          <div class="form-group" style="margin-top:14px;">
+            <select id="settings-theme-color" class="form-input form-select" style="max-width: 200px;">
+              <option value="cyan">Cyan</option>
+              <option value="magenta">Magenta</option>
+              <option value="green">Green</option>
+              <option value="orange">Orange</option>
+              <option value="purple">Purple</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-card" style="border-color: #ff2d7540;">
+          <h3 class="settings-card__title" style="color:var(--accent-magenta)">Danger Zone</h3>
+          <p class="settings-card__desc">Permanently wipe all expense tracker data from your browser's local storage. This action cannot be undone.</p>
+          <div class="settings-card__actions">
+            <button class="btn btn--danger" id="settings-wipe-data">Wipe All Data</button>
+          </div>
+          <div id="wipe-confirm-panel" style="display:none;margin-top:16px;padding:16px;border:1px solid #ff2d75;border-radius:8px;background:#ff2d7510;">
+            <p style="color:#ff6b8a;font-size:0.9rem;margin-bottom:12px;">⚠️ Are you absolutely sure you want to permanently delete all your expense data? This cannot be undone.</p>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn--danger" id="wipe-confirm-yes" style="background:#ff2d75;color:#fff;">Yes, Delete Everything</button>
+              <button class="btn btn--ghost" id="wipe-confirm-cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 15 — Help & Support -->
+    <section class="page" id="page-help">
+      <header class="page__header">
+        <h2 class="page__title">Help &amp; Support</h2>
+        <p class="page__subtitle">Answers to common questions and app guide</p>
+      </header>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-item__question">How do I add a transaction?</summary>
+          <p class="faq-item__answer">Click <strong>"Add Transaction"</strong> in the sidebar. Fill in the type (Income/Expense), amount in ₹, category, date, and an optional note. Click the button to save.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__question">Where is my data stored?</summary>
+          <p class="faq-item__answer">All data is stored in your browser's <strong>localStorage</strong>. Nothing is sent to any server. Clearing browser data will erase your records — use the Export feature in Settings to back up.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__question">How do budget progress bars work?</summary>
+          <p class="faq-item__answer">On the <strong>Budget Goals</strong> page, set a monthly ₹ limit per category. The progress bar compares your spending in the current month against that limit. Green = under 70%, Orange = 70-90%, Red = 90%+.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__question">Can I split a bill unevenly?</summary>
+          <p class="faq-item__answer">The Bill Splitter currently supports <strong>equal splits only</strong>. Enter the total and the number of people to get a per-person cost.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__question">What does the Debt Tracker do?</summary>
+          <p class="faq-item__answer">It lets you log money you've <strong>lent to</strong> or <strong>borrowed from</strong> friends. Track outstanding amounts so you never forget who owes whom.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__question">How do I export or back up my data?</summary>
+          <p class="faq-item__answer">Go to <strong>Settings</strong> → <strong>Export as JSON</strong>. This downloads a JSON file with all your transactions, budgets, bills, and other data.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__question">What currency is supported?</summary>
+          <p class="faq-item__answer">This app exclusively uses <strong>Indian Rupees (₹)</strong>. Multi-currency is not supported.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
