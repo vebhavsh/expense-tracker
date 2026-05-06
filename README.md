@@ -26,4 +26,4 @@ Want to run this project locally? Follow these simple steps:
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/vebhavsh/expense-tracker.git](https://github.com/vebhavsh/expense-tracker.git)
+   git clone (https://github.com/vebhavsh/expense-tracker.git)
